@@ -166,9 +166,14 @@ jobs:
           cache: npm
           registry-url: 'https://registry.npmjs.org'
 
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: '1.4.0'
       - name: Install dependencies
         working-directory: src/${{ matrix.package }}
-        run: npm ci
+        run: bun install --frozen-lockfile
 
       - name: Check if version exists on npm
         working-directory: src/${{ matrix.package }}
@@ -182,7 +187,7 @@ jobs:
 
       - name: Build package
         working-directory: src/${{ matrix.package }}
-        run: npm run build
+        run: bun run build
 
       - name: Publish package
         working-directory: src/${{ matrix.package }}

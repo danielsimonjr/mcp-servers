@@ -30,7 +30,7 @@
   "scripts": {
     "build": "npm run build --workspace=src/memory",
     "watch": "npm run watch --workspace=src/memory",
-    "test": "npm run test --workspace=src/memory",
+    "test": "cd src/memory && vitest run --coverage",
     "clean": "rm -rf src/memory/dist"
   },
   "dependencies": {
