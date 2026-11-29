@@ -226,7 +226,12 @@ def git_show(repo: git.Repo, revision: str) -> str:
         diff = commit.diff(git.NULL_TREE, create_patch=True)
     for d in diff:
         output.append(f"\n--- {d.a_path}\n+++ {d.b_path}\n")
-        output.append(d.diff.decode('utf-8'))
+        # GitPython types the patch as bytes | str | None.
+        patch = d.diff
+        if isinstance(patch, bytes):
+            output.append(patch.decode('utf-8'))
+        elif patch:
+            output.append(patch)
     return "".join(output)
 
 def git_branch(repo: git.Repo, branch_type: str, contains: str | None = None, not_contains: str | None = None) -> str:
