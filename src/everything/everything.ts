@@ -35,11 +35,9 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
 const instructions = readFileSync(join(__dirname, "instructions.md"), "utf-8");
 
-const ToolInputSchema = ToolSchema.shape.inputSchema;
-type ToolInput = z.infer<typeof ToolInputSchema>;
-
-const ToolOutputSchema = ToolSchema.shape.outputSchema;
-type ToolOutput = z.infer<typeof ToolOutputSchema>;
+// The SDK defines its schemas with zod v4, so take the types from the SDK Tool type, not z.infer of zod v3.
+type ToolInput = Tool["inputSchema"];
+type ToolOutput = Tool["outputSchema"];
 
 type SendRequest = RequestHandlerExtra<ServerRequest, ServerNotification>["sendRequest"];
 
@@ -621,7 +619,10 @@ export const createServer = () => {
       );
       return {
         content: [
-          { type: "text", text: `LLM sampling result: ${result.content.text}` },
+          {
+            type: "text",
+            text: `LLM sampling result: ${"text" in result.content ? result.content.text : `[${result.content.type} content]`}`,
+          },
         ],
       };
     }
