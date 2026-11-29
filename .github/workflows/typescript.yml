@@ -49,7 +49,9 @@ jobs:
         id: check-tests
         working-directory: src/${{ matrix.package }}
         run: |
-          if bun run test --silent 2>/dev/null; then
+          # A package without a "test" script has no tests. Running "bun run test" there
+          # falls through to /usr/bin/test, which exits 0 for one argument.
+          if jq -e '.scripts.test' package.json >/dev/null; then
             echo "has-tests=true" >> $GITHUB_OUTPUT
           else
             echo "has-tests=false" >> $GITHUB_OUTPUT
