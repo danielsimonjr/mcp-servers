@@ -10,6 +10,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - **Per-package lockfiles.** `src/everything`, `src/filesystem` and `src/sequentialthinking` now commit a `bun.lock`. CI runs `bun install --frozen-lockfile` in each package directory, so `@modelcontextprotocol/sdk` (1.32.2) and `zod` cannot drift between runs. `src/memory` uses the root `bun.lock` (workspace member). The Python packages already commit `uv.lock` and CI runs `uv sync --frozen`.
 
+### CI
+
+- **Behaviour change:** `.github/workflows/claude.yml` authenticates `claude-code-action` with `claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}` (the Claude subscription) in place of `anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}`. The workflow no longer bills the Anthropic API. The repository needs the `CLAUDE_CODE_OAUTH_TOKEN` secret (`claude setup-token`, then `gh secret set CLAUDE_CODE_OAUTH_TOKEN`).
+
 ### Fixed
 - **CI test jobs on main.** `Test time`, `Test filesystem` and `Test everything` failed on main (baseline: draft PR #35, an empty commit). The other matrix jobs were cancelled by fail-fast; `fetch`, `git`, `memory` (39 tests) and `sequentialthinking` (24 tests) pass.
   - `time`: `get_zoneinfo` raised `McpError(str)`. The current `mcp` `McpError` takes `ErrorData`, so an invalid timezone gave `AttributeError: 'str' object has no attribute 'message'`. It now raises `McpError(ErrorData(code=INVALID_PARAMS, ...))`. 38 tests pass.
